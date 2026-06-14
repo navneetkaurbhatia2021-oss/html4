@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>InnovateTech - Login / Register</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+    crossorigin="anonymous"></script>
+  <link href="Contact.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8f9fa; }
+    .auth-card { max-width: 480px; margin: 80px auto; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,.1); }
+    .nav-tabs .nav-link.active { font-weight: 600; color: #198754; border-bottom: 3px solid #198754; }
+    .alert { display: none; }
+  </style>
+</head>
+<body>
+  <nav id="navbar" class="navbar fixed-top navbar-expand-lg navbar-dark bg-dark">
+    <a class="navbar-brand" href="index.html">InnovateTech</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="Contact.html">Contact</a></li>
+        <li class="nav-item"><a class="nav-link" href="Waitlist.html">Waitlist</a></li>
+        <li class="nav-item"><a class="nav-link" href="api.html">Discover more</a></li>
+      </ul>
+      <ul class="navbar-nav ms-auto" id="navAuth">
+        <li class="nav-item"><a class="nav-link active" href="login.html">Login / Register</a></li>
+      </ul>
+    </div>
+  </nav>
+v
+  <div class="container" style="padding-top:70px;">
+    <div class="card auth-card">
+      <div class="card-body p-4">
+        <h4 class="text-center mb-4 fw-bold">Welcome to InnovateTech</h4>
+
+        <ul class="nav nav-tabs mb-4" id="authTabs">
+          <li class="nav-item flex-fill text-center">
+            <button class="nav-link active w-100" id="loginTab" onclick="switchTab('login')">Login</button>
+          </li>
+          <li class="nav-item flex-fill text-center">
+            <button class="nav-link w-100" id="registerTab" onclick="switchTab('register')">Register</button>
+          </li>
+        </ul>
+
+        <div id="alertBox" class="alert" role="alert"></div>
+
+        <form id="loginForm">
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="loginEmail" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" id="loginPassword" required>
+          </div>
+          <button type="submit" class="btn btn-dark w-100">Login</button>
+        </form>
+
+        <form id="registerForm" style="display:none;">
+          <div class="row g-2">
+            <div class="col-md-6 mb-2">
+              <label class="form-label">Username <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="regUsername" required>
+            </div>
+            <div class="col-md-6 mb-2">
+              <label class="form-label">Email <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" id="regEmail" required>
+            </div>
+            <div class="col-12 mb-2">
+              <label class="form-label">Password <span class="text-danger">*</span></label>
+              <input type="password" class="form-control" id="regPassword" required minlength="6">
+            </div>
+            <div class="col-12 mb-2">
+              <label class="form-label">Bio <span class="text-muted">(optional)</span></label>
+              <textarea class="form-control" id="regBio" rows="2"></textarea>
+            </div>
+            <div class="col-12 mb-3">
+              <label class="form-label">Gender <span class="text-muted">(optional)</span></label>
+              <select class="form-select" id="regGender">
+                <option value="">Prefer not to say</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="non-binary">Non-binary</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-dark w-100">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.getElementById('loginForm').style.display = tab === 'login' ? '' : 'none';
+      document.getElementById('registerForm').style.display = tab === 'register' ? '' : 'none';
+      document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+      document.getElementById('registerTab').classList.toggle('active', tab === 'register');
+      hideAlert();
+    }
+
+    function showAlert(msg, type = 'danger') {
+      const box = document.getElementById('alertBox');
+      box.className = `alert alert-${type}`;
+      box.style.display = 'block';
+      box.textContent = msg;
+    }
+
+    function hideAlert() {
+      const box = document.getElementById('alertBox');
+      box.style.display = 'none';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('loginEmail').value,
+            password: document.getElementById('loginPassword').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) return showAlert(data.error || 'Login failed');
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        window.location.href = 'Waitlist.html';
+      } catch {
+        showAlert('Network error. Is the server running?');
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('regUsername').value,
+            email: document.getElementById('regEmail').value,
+            password: document.getElementById('regPassword').value,
+            bio: document.getElementById('regBio').value,
+            gender: document.getElementById('regGender').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) return showAlert(data.error || 'Registration failed');
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        showAlert('Account created! Redirecting...', 'success');
+        setTimeout(() => window.location.href = 'Waitlist.html', 1000);
+      } catch {
+        showAlert('Network error. Is the server running?');
+      }
+    });
+
+    if (localStorage.getItem('token')) {
+      window.location.href = 'Waitlist.html';
+    }
+  </script>
+</body>
+</html>

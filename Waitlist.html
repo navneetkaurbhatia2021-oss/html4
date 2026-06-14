@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>InnovateTech - Waitlist</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+    crossorigin="anonymous"></script>
+  <link href="Contact.css" rel="stylesheet">
+  <style>
+    .waitlist-header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: white; padding: 3rem 2rem 2rem; margin-bottom: 2rem; border-radius: 0 0 16px 16px; }
+    .user-card { border-radius: 12px; border: none; box-shadow: 0 2px 8px rgba(0,0,0,.08); transition: transform .15s; }
+    .user-card:hover { transform: translateY(-2px); }
+    .avatar { width: 48px; height: 48px; border-radius: 50%; background: #0f3460; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; flex-shrink: 0; }
+    .badge-gender { font-size: 0.75rem; }
+    .gate { max-width: 460px; margin: 80px auto; }
+    #editAlert { display: none; }
+  </style>
+</head>
+<body>
+  <nav id="navbar" class="navbar fixed-top navbar-expand-lg navbar-dark bg-dark">
+    <a class="navbar-brand" href="index.html">InnovateTech</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="Contact.html">Contact</a></li>
+        <li class="nav-item"><a class="nav-link active" href="Waitlist.html">Waitlist</a></li>
+        <li class="nav-item"><a class="nav-link" href="api.html">Discover more</a></li>
+      </ul>
+      <ul class="navbar-nav ms-auto" id="navAuth"></ul>
+    </div>
+  </nav>
+
+  <div id="gateView" class="container gate" style="display:none;">
+    <div class="card p-4 text-center shadow">
+      <div style="font-size:3rem;">🔒</div>
+      <h4 class="mt-2">Members Only</h4>
+      <p class="text-muted">You must be logged in to view the waitlist.</p>
+      <a href="login.html" class="btn btn-dark">Login / Register</a>
+    </div>
+  </div>
+
+  <div id="mainView" style="display:none; padding-top: 56px;">
+    <div class="waitlist-header">
+      <div class="container">
+        <h2 class="fw-bold mb-1">InnovateTech Waitlist</h2>
+        <p class="mb-0 opacity-75">Members who have joined the InnovateTech community.</p>
+      </div>
+    </div>
+
+    <div class="container" style="max-width: 900px;">
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <span id="memberCount" class="text-muted"></span>
+        <button class="btn btn-sm btn-outline-dark" onclick="loadUsers()">Refresh</button>
+      </div>
+
+      <div class="row g-3" id="userGrid">
+        <div class="col-12 text-center py-4">
+          <div class="spinner-border text-dark"></div>
+        </div>
+      </div>
+
+      <hr class="my-5">
+
+      <div class="card p-4 mb-5" style="border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.08);">
+        <h5 class="mb-3">Edit My Profile</h5>
+        <div id="editAlert" class="alert" role="alert"></div>
+        <form id="editForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Username</label>
+              <input type="text" class="form-control" id="editUsername">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" id="editEmail">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Bio</label>
+              <textarea class="form-control" id="editBio" rows="2"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Gender</label>
+              <select class="form-select" id="editGender">
+                <option value="">Prefer not to say</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="non-binary">Non-binary</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">New Password <span class="text-muted">(leave blank to keep)</span></label>
+              <input type="password" class="form-control" id="editPassword" minlength="6">
+            </div>
+            <div class="col-12 d-flex gap-2">
+              <button type="submit" class="btn btn-dark">Save Changes</button>
+              <button type="button" class="btn btn-outline-danger" onclick="deleteAccount()">Delete Account</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const token = () => localStorage.getItem('token');
+    const user  = () => JSON.parse(localStorage.getItem('user') || 'null');
+
+    function buildNav() {
+      const nav = document.getElementById('navAuth');
+      const u = user();
+      if (u) {
+        nav.innerHTML = `
+          <li class="nav-item"><span class="nav-link text-light opacity-75">${u.username}</span></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="logout()">Logout</a></li>`;
+      } else {
+        nav.innerHTML = `<li class="nav-item"><a class="nav-link" href="login.html">Login / Register</a></li>`;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = 'login.html';
+    }
+
+    function showAlert(id, msg, type = 'danger') {
+      const el = document.getElementById(id);
+      el.className = `alert alert-${type}`;
+      el.style.display = 'block';
+      el.textContent = msg;
+    }
+
+    async function loadUsers() {
+      const res = await fetch('/api/auth/users', {
+        headers: { Authorization: 'Bearer ' + token() }
+      });
+      const users = await res.json();
+      if (!res.ok) return;
+
+      document.getElementById('memberCount').textContent = `${users.length} member${users.length !== 1 ? 's' : ''} on the waitlist`;
+
+      const grid = document.getElementById('userGrid');
+      const currentUser = user();
+      grid.innerHTML = users.map(u => {
+        const initial = u.username.charAt(0).toUpperCase();
+        const genderColor = { male: 'primary', female: 'danger', 'non-binary': 'warning' }[u.gender] || 'secondary';
+        const isMe = u._id === currentUser?.id;
+        return `
+          <div class="col-md-6 col-lg-4">
+            <div class="card user-card p-3 h-100">
+              <div class="d-flex align-items-center gap-3">
+                <div class="avatar">${initial}</div>
+                <div class="flex-grow-1 min-width-0">
+                  <div class="fw-semibold">${u.username} ${isMe ? '<span class="badge bg-dark">You</span>' : ''}</div>
+                  <div class="text-muted small">${u.email}</div>
+                  ${u.gender ? `<span class="badge bg-${genderColor} badge-gender">${u.gender}</span>` : ''}
+                </div>
+              </div>
+              ${u.bio ? `<p class="text-muted small mt-2 mb-0">${u.bio}</p>` : ''}
+              <div class="text-muted small mt-1">Joined ${new Date(u.createdAt).toLocaleDateString()}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function populateEditForm() {
+      const u = user();
+      if (!u) return;
+      document.getElementById('editUsername').value = u.username || '';
+      document.getElementById('editEmail').value = u.email || '';
+      document.getElementById('editBio').value = u.bio || '';
+      document.getElementById('editGender').value = u.gender || '';
+    }
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const u = user();
+      const body = {
+        username: document.getElementById('editUsername').value,
+        email:    document.getElementById('editEmail').value,
+        bio:      document.getElementById('editBio').value,
+        gender:   document.getElementById('editGender').value
+      };
+      const pw = document.getElementById('editPassword').value;
+      if (pw) body.password = pw;
+
+      const res = await fetch(`/api/auth/user/${u.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert('editAlert', data.error || 'Update failed');
+
+      localStorage.setItem('user', JSON.stringify({ ...u, username: data.username, email: data.email, bio: data.bio, gender: data.gender }));
+      showAlert('editAlert', 'Profile updated!', 'success');
+      buildNav();
+      loadUsers();
+    });
+
+    async function deleteAccount() {
+      if (!confirm('Permanently delete your account? This cannot be undone.')) return;
+      const u = user();
+      const res = await fetch(`/api/auth/user/${u.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + token() }
+      });
+      if (!res.ok) return showAlert('editAlert', 'Delete failed');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = 'login.html';
+    }
+
+    function init() {
+      buildNav();
+      if (!token()) {
+        document.getElementById('gateView').style.display = '';
+      } else {
+        document.getElementById('mainView').style.display = '';
+        populateEditForm();
+        loadUsers();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
